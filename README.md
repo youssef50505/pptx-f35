@@ -1,6 +1,6 @@
 <div align="center">
 
-# F-35 Lightning II — Interactive 3D Briefing
+# F-35 Lightning II · Interactive 3D Briefing
 
 **An eight-slide briefing on the F-35 where the aircraft stays on screen the whole time and the camera moves to the part each slide is talking about.**
 
