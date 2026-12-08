@@ -6,8 +6,18 @@ const { spawn } = require("node:child_process");
 const http = require("node:http");
 const net = require("node:net");
 const path = require("node:path");
+const fs = require("node:fs");
+const { execFileSync } = require("node:child_process");
 
 const ROOT = path.join(__dirname, "..");
+
+// The server needs dist/. Build it first if this file runs on its own, so the
+// two test files never depend on each other's timing.
+test.before(() => {
+  if (!fs.existsSync(path.join(ROOT, "dist/index.html"))) {
+    execFileSync(process.execPath, ["build.mjs"], { cwd: ROOT, stdio: "pipe" });
+  }
+});
 const MODEL_BYTES = 30674732;
 
 function freePort() {
