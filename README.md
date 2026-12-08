@@ -4,9 +4,36 @@
 
 An eight-slide presentation about the F-35 Lightning II with a real 3D model behind the deck. The camera moves to a different orbit on every slide, and the whole thing runs as a static site.
 
+## Screenshots
+
+![The title slide over the 3D model](docs/screenshots/home.png)
+
+*Desktop at 1350x900: the title slide over the F-35 model, with the slide counter at 01 / 08.*
+
+![The same slide on a phone](docs/screenshots/mobile.png)
+
+*Phone at 390x844: the same slide, with the deck reflowed to a single column.*
+
 ![Slide 1: the title over the 3D model](docs/screenshots/slide-1.png)
 
+*Slide 1: the title over the 3D model.*
+
 ![Slide 3: the three variants, with the model behind the cards](docs/screenshots/slide-3.png)
+
+*Slide 3: the three variants, with the model behind the cards.*
+
+### Capturing these images
+
+The model is a 29 MB GLB. A capture taken when the document is merely ready
+catches the LOADING 3D MODEL overlay at 94 percent, so wait for the page itself
+to finish:
+
+- `document.querySelector('model-viewer').loaded === true`
+- and then `getComputedStyle(document.getElementById('loading-overlay')).opacity === '0'`
+
+A headless Chrome run needs a 60 second timeout for the model to parse, and
+`offsetParent` is null for that fixed overlay, so it is not a usable visibility
+test.
 
 ## The deck
 
