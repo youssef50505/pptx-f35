@@ -935,3 +935,21 @@ model-viewer {
 .loading-overlay.is-error .loading-text {
     color: var(--c-accent);
 }
+
+/* Phone layout. The deck had no breakpoints at all, so its multi-column grids
+   laid out 444px wide inside a 390px viewport and the page scrolled sideways. */
+@media (max-width: 640px) {
+    .info-row,
+    .variant-cards,
+    .spec-grid,
+    .avionics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    img,
+    video,
+    canvas,
+    model-viewer {
+        max-width: 100%;
+    }
+}
