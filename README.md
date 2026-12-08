@@ -1,67 +1,123 @@
-<div align="center">
+# F-35 Lightning II — Interactive Briefing
 
-# F-35 Lightning II · Interactive 3D Briefing
+[![CI](https://github.com/youssef50505/pptx-f35/actions/workflows/ci.yml/badge.svg)](https://github.com/youssef50505/pptx-f35/actions/workflows/ci.yml)
 
-**An eight-slide briefing on the F-35 where the aircraft stays on screen the whole time and the camera moves to the part each slide is talking about.**
+An eight-slide presentation about the F-35 Lightning II with a real 3D model behind the deck. The camera moves to a different orbit on every slide, and the whole thing runs as a static site.
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-![HTML](https://img.shields.io/badge/HTML5-e34f26)
-![CSS](https://img.shields.io/badge/CSS3-1572b6)
-![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-f7df1e)
+![Slide 1: the title over the 3D model](docs/screenshots/slide-1.png)
 
-<img src="docs/screenshots/slide-1.png" alt="Slide one: F-35 Lightning II title over a rotating 3D model of the aircraft" width="860">
+![Slide 3: the three variants, with the model behind the cards](docs/screenshots/slide-3.png)
 
-</div>
+## The deck
 
-## What is this?
+1. Title
+2. What the F-35 is, with mission capabilities and a program timeline
+3. The three variants: F-35A (CTOL), F-35B (STOVL), F-35C (carrier)
+4. Specifications, and the legacy aircraft it replaces
+5. Stealth and low observability
+6. Avionics: AESA radar, DAS, helmet display, sensor fusion
+7. F-35 vs F-22 vs F-16
+8. Conclusion, with the software-sustainment debate stated as a debate
 
-A presentation skills project with an aviation subject. Instead of a slide with a photo of a jet, the deck loads a real 3D model of the F-35A (a `.glb` file) and keeps it in the scene; the text slides sit on top of it, and each slide tells the model where to look.
+Navigate with the arrow keys, Space, Home/End, the on-screen buttons, or a swipe. The HUD shows the slide counter and progress.
 
-Slides: what the F-35 is, the three variants (A, B, C), performance and capabilities, stealth, the sensor suite ("a flying supercomputer"), F-35 against F-22 and F-16, and a closing summary.
+## The 3D model
 
-## What you can learn from it
+`f-35a_lightning_ii.glb` is **30,674,732 bytes (29.3 MiB)** on disk. Gzipped it goes over the wire at **23,023,633 bytes (22.0 MiB)**, so the transfer is a real download, not an instant one.
 
-- **Putting a 3D model inside a normal web page.** `<model-viewer>` handles the heavy part: it parses the GLB, lights it with a neutral environment and gives you orbit control with a handful of attributes. You do not need a WebGL renderer of your own to ship this.
-- **A presentation as a state machine.** `script.js` keeps one `current` index and one `total`. Moving forward means: hide the old slide, show the new one, move the camera, update the counter and the progress bar, and ignore clicks for 650 ms so a double click cannot skip a slide. That debounce is the part people forget.
-- **Loading states that do not look broken.** The model is about 30 MB, so the page opens on a loading overlay and waits for the model viewer's `load` event before it reveals the slides. A slow first paint is handled instead of hidden.
-- **The subject itself.** The three variants differ in ways that matter (STOVL for the B, carrier gear and a bigger wing for the C), and the comparison slide keeps the numbers side by side instead of in paragraphs.
+Instead of hiding that behind a spinner, the loading overlay reports the actual bytes that arrived (`100% · 29.3 MB of 29.3 MB`), fed by model-viewer's `progress` event and the size stamped on the element at build time. If the model fails, the overlay says so and gets out of the way, because the slides work without it.
 
-## Tech
+Both servers compress it: `server.mjs` streams it through gzip above 1 MiB so a cold request never blocks the event loop, and `nginx.conf` lists `model/gltf-binary` in `gzip_types`.
 
-- HTML5, CSS3 (ambient orbs, grid, glass panels), vanilla JavaScript
-- [`<model-viewer>`](https://modelviewer.dev/) 3.1.1 from a CDN for the 3D scene
-- `f-35a_lightning_ii.glb`, a 30 MB model in the repository
+## No CDN
 
-## Run it
+model-viewer used to load from `ajax.googleapis.com` with no integrity hash, and the font from Google Fonts. Now:
 
-The model must be served over HTTP; opening `index.html` from the file system will leave the viewer empty because the browser blocks the `.glb` request.
+- `@google/model-viewer@3.1.1` is a pinned devDependency, bundled into `dist/assets/model-viewer.js` by esbuild
+- Inter is self-hosted as a variable woff2 with `@font-face` and a local `unicode-range`
+
+The page makes no request to a third party at runtime. The build fails if a remote `src` or `href` reappears.
+
+## Running it
 
 ```bash
-git clone https://github.com/youssef50505/pptx-f35.git
-cd pptx-f35
-python3 -m http.server 8000
-# open http://localhost:8000
+npm install     # once, for the build tools
+npm run serve   # builds dist/ and serves it on http://localhost:8080
 ```
 
-On Windows you can double-click `run_presentation.bat`, which starts the same server and opens the browser.
+## Production
 
-Navigation: the arrow buttons, or the `←` / `→` keys. The model rotates on its own; drag it to look around.
-
-## Project layout
-
-```
-index.html                 the eight slides and the model-viewer element
-style.css                  layout, slide transitions, ambient background
-script.js                  slide engine: navigation, camera moves, loading state
-f-35a_lightning_ii.glb     the 3D model
-run_presentation.bat       Windows helper: local server + browser
-docs/screenshots/          the screenshot above
+```bash
+npm ci
+npm run build          # writes dist/
+PORT=8080 npm start    # serves dist/ with gzip, ETag and /healthz
+curl -s localhost:8080/healthz   # {"status":"ok","uptime":1}
 ```
 
-## Author
+Current build:
 
-Youssef Hassan
+| File | Before | After | Gzip |
+|---|---|---|---|
+| `assets/style.css` | 21,874 | 14,320 | 3,359 |
+| `assets/app.js` | 6,427 | 2,407 | 1,081 |
+| `assets/model-viewer.js` | 861,238 | 820,123 | 238,342 |
+| `index.html` | 14,956 | 14,974 | 4,027 |
+| `f-35a_lightning_ii.glb` | 30,674,732 | 30,674,732 | 23,023,633 |
+| **Total on the wire** | | | **23,270,442 (22.2 MiB)** |
+
+### Docker
+
+```bash
+docker build -t f35-briefing .
+docker run --rm -p 8080:8080 f35-briefing
+```
+
+Multi-stage: `node:22-alpine` builds, `nginx:1.27-alpine` serves, with a `HEALTHCHECK` on `/healthz`.
+
+### Settings
+
+| Variable | Default | Use |
+|---|---|---|
+| `PORT` | `8080` | Listen port (also the nginx port in the image) |
+| `HOST` | `0.0.0.0` | Bind address |
+
+Copy `.env.example` to `.env`. It lists variable names only, no values.
+
+## Tests
+
+```bash
+npm test
+```
+
+15 tests over the build and the server: eight slides with eight camera orbits, no third-party URLs left in the page, model-viewer bundled from the pinned 3.1.1, the GLB size matching what the page promises to download, the progress UI wired to real bytes and to the error path, the self-hosted font covering weights 300-900, minified CSS and JS, and a server that answers `/healthz`, revalidates with `If-None-Match`, serves the model as `model/gltf-binary` with immutable caching, gzips it on request, and rejects unknown paths and non-read methods.
+
+## Structure
+
+```
+index.html                     the deck
+style.css                      design tokens, glass panels, slide transitions
+script.js                      navigation, camera orbits, loading progress
+f-35a_lightning_ii.glb         the model
+fonts/                         self-hosted Inter + fonts.css
+build.mjs                      bundle + minify + copy + checks
+server.mjs                     production static server (streaming gzip)
+nginx.conf                     nginx config for the image
+tests/                         build and server tests
+docs/screenshots/              the images above
+```
+
+## Editing
+
+Content lives in `index.html`; each `<section class="slide">` carries a `data-orbit` that sets the camera for that slide. After any change:
+
+```bash
+npm run build
+```
+
+If you replace the GLB, update `data-bytes` on the `<model-viewer>` element (the build fails until it matches the file).
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).
+
+Author: Youssef Hassan.

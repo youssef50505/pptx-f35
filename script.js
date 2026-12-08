@@ -23,23 +23,54 @@ document.addEventListener('DOMContentLoaded', () => {
     // =========================================================
     // LOADING OVERLAY
     // =========================================================
+    const loadingBar      = document.getElementById('loading-bar');
+    const loadingDetail   = document.getElementById('loading-detail');
+    const loadingText     = document.getElementById('loading-text');
+    const loadingProgress = document.getElementById('loading-progress');
+    // The build stamps the real GLB size on the element, so the counter below
+    // reports actual megabytes instead of a guess.
+    const modelBytes = Number(modelViewer && modelViewer.dataset.bytes) || 0;
+    const mb = (bytes) => (bytes / 1048576).toFixed(1);
+
+    function setProgress(ratio) {
+        const percent = Math.round(Math.max(0, Math.min(1, ratio)) * 100);
+        loadingBar.style.width = percent + '%';
+        loadingProgress.setAttribute('aria-valuenow', String(percent));
+        loadingDetail.textContent = modelBytes
+            ? percent + '% · ' + mb((percent / 100) * modelBytes) + ' MB of ' + mb(modelBytes) + ' MB'
+            : percent + '%';
+    }
+
+    function finishLoading() {
+        overlay.classList.add('hidden');
+    }
+
     if (modelViewer) {
-        // model-viewer fires 'load' once the GLB is fully parsed
-        modelViewer.addEventListener('load', () => {
-            setTimeout(() => {
-                overlay.classList.add('hidden');
-            }, 400); // slight extra delay for polish
+        setProgress(0);
+
+        // model-viewer streams the GLB and reports how much of it arrived.
+        modelViewer.addEventListener('progress', (event) => {
+            setProgress(event.detail.totalProgress || 0);
         });
 
-        // Fallback: hide overlay after 8 s even if model fails
-        setTimeout(() => {
-            if (!overlay.classList.contains('hidden')) {
-                overlay.classList.add('hidden');
-            }
-        }, 8000);
+        // 'load' fires once the GLB is downloaded and parsed.
+        modelViewer.addEventListener('load', () => {
+            setProgress(1);
+            setTimeout(finishLoading, 350);
+        });
+
+        // A failed download must say so, then get out of the way: the slides
+        // still work without the model.
+        modelViewer.addEventListener('error', () => {
+            overlay.classList.add('is-error');
+            loadingText.textContent = 'THE 3D MODEL COULD NOT BE LOADED';
+            loadingDetail.textContent = 'The slides still work. Check your connection and reload to try again.';
+            loadingBar.style.width = '100%';
+            loadingProgress.setAttribute('aria-valuenow', '100');
+            setTimeout(finishLoading, 5000);
+        });
     } else {
-        // No model-viewer at all — hide immediately
-        overlay.classList.add('hidden');
+        finishLoading();
     }
 
     // =========================================================

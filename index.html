@@ -5,11 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>F-35 Lightning II — Interactive Briefing</title>
     <meta name="description" content="An interactive 3D presentation on the F-35 Lightning II fifth-generation stealth fighter.">
+    <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="fonts/fonts.css">
     <link rel="stylesheet" href="style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
-    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.1.1/model-viewer.min.js"></script>
+    <script type="module" src="model-viewer.js"></script>
 </head>
 <body>
 
@@ -22,8 +21,12 @@
 
     <!-- Loading Overlay -->
     <div class="loading-overlay" id="loading-overlay">
-        <div class="loading-spinner"></div>
-        <p class="loading-text">LOADING 3D MODEL…</p>
+        <div class="loading-spinner" id="loading-spinner"></div>
+        <p class="loading-text" id="loading-text">LOADING 3D MODEL</p>
+        <div class="loading-progress" id="loading-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="3D model download progress">
+            <div class="loading-progress__bar" id="loading-bar"></div>
+        </div>
+        <p class="loading-detail" id="loading-detail">Starting…</p>
     </div>
 
     <!-- 3D Model Layer -->
@@ -31,6 +34,7 @@
         <model-viewer
             id="fighter-model"
             src="f-35a_lightning_ii.glb"
+            data-bytes="30674732"
             alt="3D model of an F-35A Lightning II"
             camera-controls
             disable-zoom

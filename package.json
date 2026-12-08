@@ -1,0 +1,21 @@
+{
+  "name": "f35-interactive-briefing",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Interactive 3D slide briefing on the F-35 Lightning II, built as a static site.",
+  "author": "Youssef Hassan",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build": "node build.mjs",
+    "start": "node server.mjs",
+    "serve": "npm run build && node server.mjs"
+  },
+  "devDependencies": {
+    "@google/model-viewer": "3.1.1",
+    "esbuild": "0.25.12"
+  },
+  "license": "MIT"
+}
