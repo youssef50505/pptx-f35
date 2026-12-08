@@ -952,4 +952,46 @@ model-viewer {
     model-viewer {
         max-width: 100%;
     }
+
+    /* The copy sat in the middle of the frame, over the fuselage, where the
+       subtitle could not be read. On a phone it moves to the bottom of the
+       slide, over a dark scrim, and the model keeps the upper half. */
+    .slide {
+        justify-content: flex-end;
+        padding-bottom: 7rem;
+    }
+
+    .slide::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 88%;
+        background: linear-gradient(
+            to top,
+            rgba(0, 0, 0, 0.94) 0%,
+            rgba(0, 0, 0, 0.82) 30%,
+            rgba(0, 0, 0, 0.42) 65%,
+            rgba(0, 0, 0, 0) 100%
+        );
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .slide > * {
+        position: relative;
+        z-index: 1;
+    }
+
+    /* "01 / 08" was wrapping inside the nav pill. */
+    .nav-hud__counter {
+        white-space: nowrap;
+        min-width: 4.2rem;
+    }
+
+    /* The label was clipped by the bottom edge; it now clears the nav pill. */
+    .persistent-footer {
+        bottom: 5.8rem;
+    }
 }
