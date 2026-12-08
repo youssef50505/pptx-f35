@@ -10,6 +10,10 @@ An eight-slide presentation about the F-35 Lightning II with a real 3D model beh
 
 *Desktop at 1350x900: the title slide over the F-35 model, with the slide counter at 01 / 08.*
 
+![The same slide on a phone](docs/screenshots/mobile.png)
+
+*Phone at 390x844: the copy moves to the bottom of the slide over a dark scrim, the model keeps the upper half, and the counter stays on one line.*
+
 ![Slide 1: the title over the 3D model](docs/screenshots/slide-1.png)
 
 *Slide 1: the title over the 3D model.*
